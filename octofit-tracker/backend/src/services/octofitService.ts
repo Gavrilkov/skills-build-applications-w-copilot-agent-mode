@@ -4,7 +4,16 @@ export async function listActivities() {
   return Activity.find().lean();
 }
 
-export async function createActivity(_input: unknown) {
+export async function createActivity(input: unknown) {
+  const requiredFields = ['userId', 'teamId', 'type', 'minutes'];
+  if (
+    typeof input !== 'object' ||
+    input === null ||
+    !requiredFields.every((field) => field in input)
+  ) {
+    throw Object.assign(new Error('Missing required activity fields'), { status: 400 });
+  }
+
   throw Object.assign(new Error('Activity validation is not implemented yet'), { status: 501 });
 }
 
