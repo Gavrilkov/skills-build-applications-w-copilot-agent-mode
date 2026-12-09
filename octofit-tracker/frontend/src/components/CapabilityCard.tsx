@@ -1,10 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { getJson } from '../api/client.js';
 
 type Props<T> = {
   title: string;
   description: string;
-  endpoint: string;
+  load: () => Promise<Record<string, T[]>>;
   dataKey: string;
   emptyMessage: string;
   renderItem: (item: T) => ReactNode;
@@ -18,7 +17,7 @@ type LoadState<T> =
 export function CapabilityCard<T>({
   title,
   description,
-  endpoint,
+  load,
   dataKey,
   emptyMessage,
   renderItem,
@@ -27,7 +26,7 @@ export function CapabilityCard<T>({
 
   useEffect(() => {
     let active = true;
-    getJson<Record<string, T[]>>(endpoint)
+    load()
       .then((response) => {
         const items = response[dataKey];
         if (!Array.isArray(items)) throw new Error(`Invalid ${dataKey} response`);
@@ -45,7 +44,7 @@ export function CapabilityCard<T>({
     return () => {
       active = false;
     };
-  }, [dataKey, endpoint]);
+  }, [dataKey, load]);
 
   return (
     <section className="card h-100">
